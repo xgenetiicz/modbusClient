@@ -18,7 +18,7 @@ https://www.geeksforgeeks.org/c/socket-programming-cc/ - lot of information abou
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
-#include <stdlib.h> // for perror
+#include <stdlib.h> // for exit
 #include <sys/time.h>
 #include <errno.h>
 
@@ -54,31 +54,41 @@ int main(int argc, char *argv[]){
     //AF_INET is the address family to specify ipv4 addresses. 
     //Sock stream is for reliable connection oriented tcp.
     if((client_fd = socket(AF_INET, SOCK_STREAM, 0)) < 0){
-        perror("Could not create Socket\n");
+        perror("Could not create Socket");
         exit(EXIT_FAILURE);
     }
+
+        
+    /*inet_pton is a presentation to network where this converts IPv4 or IPv6 address string 
+    into binary form in network byte order.
+    */
 
     memset(&addr,0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_port = htons(PORT); // host to network, and the port should be 502 because of modbus.
     if (inet_pton(AF_INET, argv[1], &addr.sin_addr) <= 0){ // point it to the addresss of the socket->EDIT: PASSED THE first argument to the program, where this should be the ip adress of the esp32!
-        perror("Invalid address/ Address not supported. \n"); 
+        fprintf(stderr,"Invalid address/ Address not supported.\n"); 
         exit(EXIT_FAILURE);
     }
-    
-    /*inet_pton is a presentation to network where this converts IPv4 or IPv6 address string 
-    into binary form in network byte order.
-    */
-
 
     timeOutSocket(client_fd,5); //5 seconds rule for recv & send.
     status = connect(client_fd, (struct sockaddr *) &addr,sizeof(addr));
 
     //I need a perror to check the status
-    if(status < 0) { //TODO: add fprintf(stderr error) if and else statemnts with errno
-        perror("TCP Connection failed");
+    if(status < 0) { 
+        int statusError = errno;
+        if(statusError == EHOSTUNREACH) {
+            fprintf(stderr,"Could not reach ESP32, check if host is online and running\n");
+        } else if(statusError == ENETUNREACH) {
+            fprintf(stderr,"No internet connection. Please see that you are connected first. %s\n",strerror(statusError)); //string error so it's readable.
+        } else if(statusError == EAGAIN || statusError == EWOULDBLOCK || statusError == ETIMEDOUT || statusError == EINPROGRESS){
+            fprintf(stderr, "Connection timed out after 5 seconds -> Check ESP IP/Modbus address\n"); // no need for displaying Operation in progress.
+        } else {
+            fprintf(stderr,"TCP Connection failed: %s\n",strerror(statusError));
+        } 
+        close(client_fd);
         exit(EXIT_FAILURE);
-    } 
+    }
 
     /*So here will i create the request for the different registers for the modbus protocol.
     Fetching from the server (ESP32) where this is a slave that holds three registries such as temperature,humidity and uptime.
@@ -99,7 +109,12 @@ int main(int argc, char *argv[]){
 
     //TODO: send() and recv() and then a for loop of the array of responseBuffer and the print the values in hex.
     //*DONE*
-    send(client_fd,request,sizeof(request),0);
+    int sendStatus = send(client_fd,request,sizeof(request),0);
+    if(sendStatus == -1) {
+        perror("Could not send the request");
+        close(client_fd);
+        exit(EXIT_FAILURE);
+    }
     printf("Sending Modbus Request..\n");
 
     //Now i need a for loop to print all the values and the hexadecimals from the responseBuffer
@@ -108,22 +123,30 @@ int main(int argc, char *argv[]){
     //I think here is the correct place to check timeout error. because there is a timeout on how long it takes to receive the data, and if not received i want to get
     //information about the failed process.
 
+    int readError = errno;
     if (valread < 0) {
-        if(errno == EAGAIN || errno == EWOULDBLOCK || ) {
-        perror("Failed to receive data within deadline - 5 minutes");
+        if(readError == EAGAIN || readError == EWOULDBLOCK) {
+        fprintf(stderr,"Failed to receive data within deadline - 5 seconds\n");
+        } else {
+            fprintf(stderr,"Could not read client_fd & responsebuffer: %s\n",strerror(readError));
         } 
-    }
-    
-    if(valread < 0) {
-        perror("Could not read client_fd & responsebuffer");
+        close(client_fd);
         exit(EXIT_FAILURE);
     }
 
     printf("Modbus buffer: \n");
+
     for (int i = 0; i < valread; i++) { // valread has stored the read of client, responsebuffer, and the size of the array
         printf("%02X ",responseBuffer[i]); //print the whole array with spacing 
     }
     printf("\n");
+    
+    if(valread != 17) { 
+        fprintf(stderr,"Incomplete Modbus response -> got %d bytes instead of 17 bytes\n",valread);
+        close(client_fd); // want to close it since there is something wrong.
+        exit(EXIT_FAILURE);
+    } 
+    
 
     /*
     Now i need to print the values into correct order as 16-bit.
@@ -148,7 +171,7 @@ int main(int argc, char *argv[]){
          so the response in total then have 7 (mbap header) + 1(function code) + 1 (byte count) + 8 bytes from the different registries = 17 bytes in total.
     */
     uint16_t testValue =(responseBuffer[9] << 8 | responseBuffer[10]); // high byte first (big-endian): shift it 8 bits to the left, then OR in the low byte, so both end up in one 16 bit value. OR for checking if there are any 1's
-    int16_t upTime =(responseBuffer[11] << 8 | responseBuffer[12]); //the uptime, but right now they are just 00 00; I haven't wrote the code in the arduino
+    uint16_t upTime =(responseBuffer[11] << 8 | responseBuffer[12]); //the uptime, but right now they are just 00 00; I haven't wrote the code in the arduino -> time cannot be negative
     int16_t temperature = (responseBuffer[13] << 8) | responseBuffer[14]; // 00 D8, and this as signed since the temperature can have negative values.
     uint16_t humidity = (responseBuffer[15] << 8 | responseBuffer[16]); // 02 06, and this is unsigned since humidity cannot be negative.
 
