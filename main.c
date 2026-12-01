@@ -75,7 +75,7 @@ int main(int argc, char *argv[]){
     status = connect(client_fd, (struct sockaddr *) &addr,sizeof(addr));
 
     //I need a perror to check the status
-    if(status < 0) {
+    if(status < 0) { //TODO: add fprintf(stderr error) if and else statemnts with errno
         perror("TCP Connection failed");
         exit(EXIT_FAILURE);
     } 
@@ -109,7 +109,7 @@ int main(int argc, char *argv[]){
     //information about the failed process.
 
     if (valread < 0) {
-        if(errno == EAGAIN || errno == EWOULDBLOCK) {
+        if(errno == EAGAIN || errno == EWOULDBLOCK || ) {
         perror("Failed to receive data within deadline - 5 minutes");
         } 
     }
