@@ -103,6 +103,11 @@ int main(int argc, char *argv[]){
     //TODO: Handling error for reading the buffer
     valread = read(client_fd,responseBuffer,sizeof(responseBuffer));
 
+    if(valread < 0) {
+        perror("Could not read client_fd & responsebuffer");
+        exit(EXIT_FAILURE);
+    }
+
     printf("Modbus buffer: \n");
     for (int i = 0; i < valread; i++) { // valread has stored the read of client, responsebuffer, and the size of the array
         printf("%02X ",responseBuffer[i]); //print the whole array with spacing 
@@ -137,7 +142,7 @@ int main(int argc, char *argv[]){
     uint16_t humidity = (responseBuffer[15] << 8 | responseBuffer[16]); // 02 06, and this is unsigned since humidity cannot be negative.
 
     printf("%u\n",testValue);
-    printf("%u\n",upTime);
+    printf("%u\n",upTime); // TODO: change the code to read time from event start on esp32 arduino file.
     printf("%.1f\n",temperature / 10.0);
     printf("%.1f\n",humidity / 10.0);
 
