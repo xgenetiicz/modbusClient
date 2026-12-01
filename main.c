@@ -116,11 +116,6 @@ int main(int argc, char *argv[]){
     }
     printf("Sending Modbus Request..\n");
 
-    if(sendResponse == -1) {
-        perror("Could not send Modbus request");
-        exit(EXIT_FAILURE);
-    }
-
     //Now i need a for loop to print all the values and the hexadecimals from the responseBuffer
     //TODO: Handling error for reading the buffer
     valread = read(client_fd,responseBuffer,sizeof(responseBuffer));
