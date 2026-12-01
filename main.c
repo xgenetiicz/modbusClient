@@ -19,8 +19,14 @@ https://www.geeksforgeeks.org/c/socket-programming-cc/ - lot of information abou
 #include <sys/socket.h>
 #include <unistd.h>
 #include <stdlib.h> // for perror
+#include <sys/time.h>
+#include <errno.h>
 
 #define PORT 502 // SO THE MODBUS PORT BY DEFAULT IS 502.
+
+//void function to add time for socker timeout
+
+void timeOutSocket(int client_fd, int seconds);
 
 int main(int argc, char *argv[]){
 
@@ -65,13 +71,14 @@ int main(int argc, char *argv[]){
     */
 
 
+    timeOutSocket(client_fd,5); //5 seconds rule for recv & send.
     status = connect(client_fd, (struct sockaddr *) &addr,sizeof(addr));
 
     //I need a perror to check the status
     if(status < 0) {
         perror("TCP Connection failed");
         exit(EXIT_FAILURE);
-    }
+    } 
 
     /*So here will i create the request for the different registers for the modbus protocol.
     Fetching from the server (ESP32) where this is a slave that holds three registries such as temperature,humidity and uptime.
@@ -98,6 +105,15 @@ int main(int argc, char *argv[]){
     //Now i need a for loop to print all the values and the hexadecimals from the responseBuffer
     valread = read(client_fd,responseBuffer,sizeof(responseBuffer));
 
+    //I think here is the correct place to check timeout error. because there is a timeout on how long it takes to receive the data, and if not received i want to get
+    //information about the failed process.
+
+    if (valread < 0) {
+        if(errno == EAGAIN || errno == EWOULDBLOCK) {
+        perror("Failed to receive data within deadline - 5 minutes");
+        } 
+    }
+    
     if(valread < 0) {
         perror("Could not read client_fd & responsebuffer");
         exit(EXIT_FAILURE);
@@ -145,3 +161,12 @@ int main(int argc, char *argv[]){
     close(client_fd);
     return 0;
 }
+
+    //method decleration for timeout receive,send
+    void timeOutSocket(int client_fd, int seconds) {
+    struct timeval tv;
+    tv.tv_sec = seconds;
+    tv.tv_usec = 0;
+    setsockopt(client_fd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+    setsockopt(client_fd, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
+    }
