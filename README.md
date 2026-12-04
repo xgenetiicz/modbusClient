@@ -25,6 +25,7 @@ There are also photos included of the hardware with the Oled! Please look them u
 - [x] Created my first TCP client in C. 
 - [x] C client reads the registers (testvalue,uptime,temperature, humidity). 
 - [x] Handle errors for htons, network and timeouts for communication.
+- [ ] Implement polling for status updates.
 - [ ] Readings stored in InfluxDB
 
 There will be more docs around this, I have just been working a lot with the code lately. 
