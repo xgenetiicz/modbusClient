@@ -4,6 +4,7 @@
 #include <DHT.h>               //library for dht
 #include <Adafruit_SSD1306.h>  // This library is especially for the oled i have.
 #include <ModbusIP_ESP8266.h>  // so the lbrary from the documentation does not support my esp32.
+#include "uptime.h" //library for fetching timed for how long the device has been powered on.
 
 //need to define values here so the esp32 can connect to internet
 //wifi setup to for my hotspot, and i will use defines from my secret.h
@@ -124,15 +125,23 @@ void loop() {
       return;
     }
 
+    /*So im going to format the time customized, and since this is an esp i want it just to display for minutes and seconds this time
+    because of testing, where this hardware will not run for days.
+    */
+    
+    uptime::calculateUptime();
+
     /*So i need to typecast the values since the registers can only hold whole numbers.
-  So I am going to typecast to signedInt since those values, temperature can hold negative values, but humidity can not
-  */
+   So I am going to typecast to signedInt since those values, temperature can hold negative values, but humidity can not
+   */
     modbus.Hreg(2, (int16_t)roundf(temperature * 10));  //if 22,5 celcius = 22,5 * 10 = 225;
     modbus.Hreg(3, (uint16_t)roundf(humidity * 10));    //if 55,6 % == 55,6 *10 = 560;
+    
 
     Serial.printf("Temperature in Celcius: %.1f\n", temperature);  //so it's a format specifier for like instead of 22.222 celcius -> 22.1 Celcius. Defining one desimal after the whole number.
     Serial.printf("Temperature in Fahrenheit: %.1f\n", fahrenheit);
     Serial.printf("Humidity: %.1f%%\n", humidity);
+    Serial.printf("Minutes: %d || Seconds: %d\n", uptime::getMinutes(), uptime::getSeconds());
 
     oledDisplay.clearDisplay();
     oledDisplay.setTextSize(1, 2);  // this is not too big or too small on the oled.
