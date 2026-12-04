@@ -136,6 +136,7 @@ void loop() {
    */
     modbus.Hreg(2, (int16_t)roundf(temperature * 10));  //if 22,5 celcius = 22,5 * 10 = 225;
     modbus.Hreg(3, (uint16_t)roundf(humidity * 10));    //if 55,6 % == 55,6 *10 = 560;
+    modbus.Hreg(1, (uptime::getMinutes() * 60) + (uptime::getSeconds())); //Write the time to the register so i can retrieve it.
     
 
     Serial.printf("Temperature in Celcius: %.1f\n", temperature);  //so it's a format specifier for like instead of 22.222 celcius -> 22.1 Celcius. Defining one desimal after the whole number.
