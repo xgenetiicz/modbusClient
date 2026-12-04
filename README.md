@@ -19,8 +19,8 @@ There are also photos included of the hardware with the Oled! Please look them u
 **Finally solved the project. Check this doc file: [Modbus Answer](/docs/07-modbusAnswer.md)**
 
 ## Status
-
-- [x] ESP32 reads the DHT22 and connects to wifi.
+- [x] ESP32 wired up and connected.
+- [x] ESP32 reads the DHT22 and connects to wifi, flashed successfully.
 - [x] ESP32 runs a Modbus TCP server.
 - [x] Created my first TCP client in C. 
 - [x] C client reads the registers (testvalue,uptime,temperature, humidity). 
