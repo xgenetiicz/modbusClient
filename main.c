@@ -181,7 +181,6 @@ int main(int argc, char *argv[]){
     uint16_t seconds = upTime % 60;
 
     printf("test value: %u\n",testValue);
-    printf("Uptime: %u\n",upTime); //why the f does this not work?
     printf("Minutes: %u \n",minutes);
     printf("Seconds: %u \n",seconds);
     printf("Temperature: %.1f Celcius\n",temperature / 10.0);
