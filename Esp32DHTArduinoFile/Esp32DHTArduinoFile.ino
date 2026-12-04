@@ -141,7 +141,7 @@ void loop() {
     Serial.printf("Temperature in Celcius: %.1f\n", temperature);  //so it's a format specifier for like instead of 22.222 celcius -> 22.1 Celcius. Defining one desimal after the whole number.
     Serial.printf("Temperature in Fahrenheit: %.1f\n", fahrenheit);
     Serial.printf("Humidity: %.1f%%\n", humidity);
-    Serial.printf("Minutes: %d\n", uptime::getMinutes();
+    Serial.printf("Minutes: %d\n", uptime::getMinutes());
     Serial.printf("Seconds: %d\n",uptime::getSeconds());
 
     oledDisplay.clearDisplay();
