@@ -16,13 +16,18 @@ Later I might send the data to my home server through Tailscale, but I’ll see 
 
 There are also photos included of the hardware with the Oled! Please look them up at: [Photos](/Photos/fullBuild.jpeg)
 
+**Finally solved the project. Check this doc file: [Modbus Answer](/docs/07-modbusAnswer.md)**
+
 ## Status
 
-- [x] ESP32 reads the DHT22 and connects to wifi
-- [x] ESP32 runs a Modbus TCP server
+- [x] ESP32 reads the DHT22 and connects to wifi.
+- [x] ESP32 runs a Modbus TCP server.
 - [x] Created my first TCP client in C. 
-- [x] C client reads the registers 
+- [x] C client reads the registers (testvalue,uptime,temperature, humidity). 
+- [x] Handle errors for htons, network and timeouts for communication.
 - [ ] Readings stored in InfluxDB
+
+There will be more docs around this, I have just been working a lot with the code lately. 
 
 ## Hardware
 
@@ -36,13 +41,14 @@ There are also photos included of the hardware with the Oled! Please look them u
 | Register | Value |
 |----------|-------|
 | 0 | Test value, always 1234 |
-| 1 | Uptime |
+| 1 | Minutes |
+| 1 | Seconds |
 | 2 | Temperature × 10 (235 = 23.5 °C) |
 | 3 | Humidity × 10 (451 = 45.1 %) |
 
 **C client:**
 
 ```
-gcc -Wall -Wextra -o modbus main.c
+gcc -Wall -Wextra main.c -o modbus
 ./modbus
 ```
