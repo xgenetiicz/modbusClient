@@ -175,10 +175,17 @@ int main(int argc, char *argv[]){
     int16_t temperature = (responseBuffer[13] << 8) | responseBuffer[14]; // 00 D8, and this as signed since the temperature can have negative values.
     uint16_t humidity = (responseBuffer[15] << 8 | responseBuffer[16]); // 02 06, and this is unsigned since humidity cannot be negative.
 
-    printf("%u\n",testValue);
-    printf("%u\n",upTime); // TODO: change the code to read time from event start on esp32 arduino file.
-    printf("%.1f\n",temperature / 10.0);
-    printf("%.1f\n",humidity / 10.0);
+    //I am just retrieving seconds, so i need to store them into two variables so i can display them.
+
+    uint16_t minutes = upTime / 60;
+    uint16_t seconds = upTime % 60;
+
+    printf("test value: %u\n",testValue);
+    printf("Uptime: %u\n",upTime); //why the f does this not work?
+    printf("Minutes: %u \n",minutes);
+    printf("Seconds: %u \n",seconds);
+    printf("Temperature: %.1f Celcius\n",temperature / 10.0);
+    printf("Humidity: %.1f %%\n",humidity / 10.0);
 
     //closing the connected socket
     close(client_fd);
